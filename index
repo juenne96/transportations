@@ -1,0 +1,101 @@
+<script>
+
+const wheel = document.getElementById("wheel");
+const result = document.getElementById("result");
+const sentence = document.getElementById("sentence");
+
+const transport = [
+
+{
+name:"🚙 汽车",
+sentence:"这是汽车。",
+speak:"汽车"
+},
+
+{
+name:"🚌 巴士",
+sentence:"这是巴士。",
+speak:"巴士"
+},
+
+{
+name:"🚲 自行车",
+sentence:"这是自行车。",
+speak:"自行车"
+},
+
+{
+name:"🚂 火车",
+sentence:"这是火车。",
+speak:"火车"
+}
+
+];
+
+let rotation = 0;
+
+function spin(){
+
+    let random = Math.floor(Math.random()*4);
+
+    rotation += 3600 + random*90;
+
+    wheel.style.transform = "rotate(" + rotation + "deg)";
+
+    setTimeout(function(){
+
+        result.innerHTML =
+        "📖 请读出：<br><br>" + transport[random].name;
+
+        sentence.innerHTML =
+        "🗣 请说一句：<br><br>" + transport[random].sentence;
+
+        // 自动朗读
+        speakChinese(transport[random].speak);
+
+    },5000);
+
+}
+
+// 中文语音
+function speakChinese(text){
+
+    // 停止之前的朗读
+    speechSynthesis.cancel();
+
+    let msg = new SpeechSynthesisUtterance();
+
+    msg.text = text;
+
+    msg.lang = "zh-CN";
+
+    msg.rate = 0.8;
+
+    msg.pitch = 1;
+
+    msg.volume = 1;
+
+    // 自动寻找中文语音
+    let voices = speechSynthesis.getVoices();
+
+    for(let voice of voices){
+
+        if(voice.lang.includes("zh")){
+
+            msg.voice = voice;
+            break;
+
+        }
+
+    }
+
+    speechSynthesis.speak(msg);
+
+}
+
+// 部分浏览器需要先载入语音
+speechSynthesis.onvoiceschanged = function(){
+    speechSynthesis.getVoices();
+};
+
+</script>
